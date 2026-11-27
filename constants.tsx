@@ -18,7 +18,8 @@ export const PROJECTS: Project[] = [
       bgGradient: 'bg-gradient-to-br from-red-50 to-pink-50',
       textColor: 'text-gray-900',
       accentColor: 'text-red-500',
-      titleColor: 'text-red-600'
+      titleColor: 'text-red-600',
+      accent: '#FF5D34'
     },
     stats: { label: 'Gitee Stars', value: '7.3K+' }
   },
@@ -35,7 +36,8 @@ export const PROJECTS: Project[] = [
       bgGradient: 'bg-gradient-to-br from-blue-50 to-cyan-50',
       textColor: 'text-gray-900',
       accentColor: 'text-blue-700',
-      titleColor: 'text-blue-800'
+      titleColor: 'text-blue-800',
+      accent: '#46A9EC'
     },
     stats: { label: 'Gitee Stars', value: '3.4K+' }
   },
@@ -52,7 +54,8 @@ export const PROJECTS: Project[] = [
       bgGradient: 'bg-gradient-to-br from-purple-50 to-pink-50',
       textColor: 'text-gray-900',
       accentColor: 'text-purple-600',
-      titleColor: 'text-purple-700'
+      titleColor: 'text-purple-700',
+      accent: '#8759F2'
     },
     stats: { label: 'Gitee Stars', value: '583' }
   },
@@ -69,7 +72,8 @@ export const PROJECTS: Project[] = [
       bgGradient: 'bg-gradient-to-br from-blue-50 to-orange-50',
       textColor: 'text-gray-900',
       accentColor: 'text-blue-600',
-      titleColor: 'text-blue-700'
+      titleColor: 'text-blue-700',
+      accent: '#F29D00'
     },
     stats: { label: 'Performance', value: 'Ultra' }
   },
@@ -84,7 +88,8 @@ export const PROJECTS: Project[] = [
     theme: {
       bgGradient: 'bg-gradient-to-tl from-purple-900 to-indigo-900',
       textColor: 'text-white',
-      accentColor: 'text-purple-400'
+      accentColor: 'text-purple-400',
+      accent: '#6D7CFF'
     },
     stats: { label: 'Reliability', value: '99.9%' }
   },
@@ -99,8 +104,27 @@ export const PROJECTS: Project[] = [
     theme: {
       bgGradient: 'bg-gradient-to-br from-teal-50 to-cyan-100',
       textColor: 'text-gray-900',
-      accentColor: 'text-teal-600'
+      accentColor: 'text-teal-600',
+      accent: '#2DD4BF'
     },
     stats: { label: 'Throughput', value: 'High' }
+  },
+  {
+    id: 'porthole',
+    name: 'Porthole',
+    description: 'macOS 原生 SSH 隧道管理工具',
+    longDescription: 'Porthole 把服务器后面的数据库、监控面板和内网网站，接到你 Mac 的本地端口上。原生 SwiftUI 界面，直接驱动 macOS 自带的 OpenSSH，密码只存钥匙串，断线自动重连。',
+    tags: ['SSH Tunnel', 'macOS', 'SwiftUI'],
+    link: 'https://github.com/bryan31/porthole',
+    website: 'https://porthole.yomahub.com/zh-hans/',
+    logo: '/logo/porthole.svg',
+    theme: {
+      bgGradient: 'bg-gradient-to-br from-orange-50 to-sky-50',
+      textColor: 'text-gray-900',
+      accentColor: 'text-orange-600',
+      titleColor: 'text-orange-600',
+      accent: '#FF6B4A'
+    },
+    stats: { label: 'Apple silicon', value: 'Native' }
   }
 ];

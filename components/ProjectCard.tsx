@@ -1,72 +1,120 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Project } from '../types';
+import { hexToTriple } from '../lib/color';
+import Scramble from './Scramble';
 
 interface ProjectCardProps {
   project: Project;
-  index: number;
+  active: boolean;
+  /** Hands the panel element to the stream, which drives its --d / --ad properties. */
+  panelRef: (el: HTMLElement | null) => void;
 }
 
-const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
+const ProjectCard: React.FC<ProjectCardProps> = ({ project, active, panelRef }) => {
   const Icon = project.icon;
+  // The repository button names where the code lives.
+  const repoHost = project.link.includes('github.com') ? 'GitHub' : 'Gitee';
+  const rootRef = useRef<HTMLElement | null>(null);
+  const plateRef = useRef<HTMLDivElement>(null);
+  const [plays, setPlays] = useState(0);
+
+  // Decode the stat each time the panel comes properly into view.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setPlays((n) => n + 1);
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // The plate tilts toward the pointer and a light follows it.
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = plateRef.current;
+    if (!el || e.pointerType === 'touch') return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+    el.style.setProperty('--ry', `${((px - 0.5) * 7).toFixed(2)}deg`);
+    el.style.setProperty('--rx', `${((0.5 - py) * 6).toFixed(2)}deg`);
+    el.style.setProperty('--spot', '1');
+  };
+  const onLeave = () => {
+    const el = plateRef.current;
+    if (!el) return;
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+    el.style.setProperty('--spot', '0');
+  };
 
   return (
-    <a
-      href={project.website || project.link}
-      target="_blank"
-      rel="noreferrer"
-      className="group relative flex flex-col overflow-hidden rounded-[2rem] bg-white p-8 shadow-sm transition-all duration-500 hover:shadow-2xl hover:-translate-y-1 hover:scale-[1.02] border border-gray-100"
-      style={{
-        animation: `fadeInUp 0.8s ease-out forwards ${index * 0.1}s`,
-        opacity: 0 // Start hidden for animation
+    <article
+      ref={(el) => {
+        rootRef.current = el;
+        panelRef(el);
       }}
+      id={`project-${project.id}`}
+      className={`panel tinted ${active ? 'is-active' : ''}`}
+      style={{ '--accent': hexToTriple(project.theme.accent) } as React.CSSProperties}
+      aria-labelledby={`project-${project.id}-name`}
     >
-      {/* Background Gradient Blob */}
-      <div className={`absolute top-0 right-0 w-64 h-64 opacity-5 rounded-full blur-3xl transform translate-x-1/3 -translate-y-1/3 group-hover:opacity-10 transition-opacity duration-500 ${project.theme.bgGradient.replace('bg-gradient-to-br', 'bg-gradient-to-tl')}`}></div>
+      <h3 id={`project-${project.id}-name`} className="panel-name font-display">
+        {project.name}
+      </h3>
 
-      <div className="flex items-start justify-between mb-6 relative z-10">
-        <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${project.theme.bgGradient} shadow-inner p-2`}>
-          {project.logo ? (
-            <img src={project.logo} alt={`${project.name} logo`} className="w-full h-full object-contain" />
-          ) : (
-            Icon && <Icon size={28} className={project.theme.accentColor} />
-          )}
-        </div>
-        <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <div className="bg-black text-white p-2 rounded-full">
-            <ArrowUpRight size={20} />
+      <div className="panel-stage">
+        <div ref={plateRef} className="panel-plate" onPointerMove={onMove} onPointerLeave={onLeave}>
+          <div className="panel-body">
+            <p className="panel-desc">{project.description}</p>
+            <p className="panel-long">{project.longDescription}</p>
+            <ul className="panel-tags">
+              {project.tags.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
+            <div className="panel-actions">
+              {project.website && (
+                <a href={project.website} target="_blank" rel="noreferrer" className="btn btn-solid">
+                  访问官网
+                  <ArrowUpRight size={17} strokeWidth={2.4} aria-hidden="true" />
+                </a>
+              )}
+              <a
+                href={project.link}
+                target="_blank"
+                rel="noreferrer"
+                className={`btn ${project.website ? 'btn-ghost' : 'btn-solid'}`}
+              >
+                {repoHost} 仓库
+                <ArrowUpRight size={17} strokeWidth={2.4} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <div className="panel-side">
+            <div className="orb" aria-hidden="true">
+              <span className="orb-ring" />
+              <span className="orb-core">
+                {project.logo ? <img src={project.logo} alt="" /> : Icon && <Icon strokeWidth={1.8} />}
+              </span>
+            </div>
+            {project.stats && (
+              <p className="panel-stat">
+                <Scramble className="panel-stat-value" text={project.stats.value} play={plays > 0} playKey={plays} stagger={60} />
+                <span className="panel-stat-label">{project.stats.label}</span>
+              </p>
+            )}
           </div>
         </div>
       </div>
-
-      <div className="flex-1 relative z-10">
-        <h3 className="text-3xl font-bold tracking-tight mb-3 text-black">
-          {project.name}
-        </h3>
-        <p className="text-base font-bold leading-relaxed mb-4 line-clamp-2 text-black">
-          {project.description}
-        </p>
-        <p className="text-sm text-gray-500 line-clamp-3 leading-relaxed font-medium" style={{fontWeight: 500}}>
-            {project.longDescription}
-        </p>
-      </div>
-
-      <div className="mt-6 pt-6 border-t border-gray-50 flex items-center justify-between relative z-10">
-        <div className="flex flex-wrap gap-2">
-          {project.tags.slice(0, 2).map(tag => (
-            <span key={tag} className="text-xs font-semibold px-2.5 py-1 rounded-md bg-gray-50 text-gray-600 border border-gray-100">
-              {tag}
-            </span>
-          ))}
-        </div>
-        {project.stats && (
-           <div className="text-right">
-             <div className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">{project.stats.label}</div>
-             <div className="text-sm font-bold text-gray-900">{project.stats.value}</div>
-           </div>
-        )}
-      </div>
-    </a>
+    </article>
   );
 };
 

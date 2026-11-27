@@ -15,6 +15,8 @@ export interface Project {
     textColor: string;
     accentColor: string;
     titleColor?: string;
+    /** Brand colour as hex: tints the project's panel, its orbiting disc and the page glow. */
+    accent: string;
   };
   stats?: {
     label: string;
